@@ -58,7 +58,7 @@
          through, in-process, with no MIDI ports of any kind.
          //was previously: 1.0.241.985 (W13 item 8, 2026-09-01);
          //was previously: 1.0.233.886 (the FR6 pin, W8). -->
-    <PackageReference Include="CodeBrix.Audio.MitLicenseForever" Version="1.0.283.1382" />
+    <PackageReference Include="CodeBrix.Audio.MitLicenseForever" Version="1.0.340.1438" />
     <!-- The documentation viewer (FR8): the manuals are PDFs LilyPort rendered
          and there is NO WebView anywhere, so the pages are rasterised by
          PDFium through this package and drawn in the same paged view the Music
