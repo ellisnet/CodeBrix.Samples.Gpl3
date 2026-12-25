@@ -60,13 +60,13 @@ public partial class App : Application
         //head reads it while it is creating the native window and falls back to the
         //platform's own 1024 by 640 when it is empty, so it has to be set before any
         //window exists. The numbers are the window's CLIENT area in effective
-        //(logical) pixels, which is what the X11, Wayland and macOS heads open; the
-        //Win32Skia and WPF heads open them as the framed window instead, a frame too
-        //small. The value is set on every launch, unconditionally,
-        //because the platform remembers it in its own settings file; setting it every
-        //time keeps that file in step with this source file instead of letting an old
-        //value linger. A size the user left behind still wins: the window's own store
-        //remembers it, and MainPage.RestoreWindowLayout applies it once the page loads.
+        //(logical) pixels, which is what the Linux and macOS heads open; the Windows
+        //head opens them as the framed window instead, a frame too small. The value is
+        //set on every launch, unconditionally, because the platform remembers it in its
+        //own settings file; setting it every time keeps that file in step with this
+        //source file instead of letting an old value linger. A size the user left
+        //behind still wins: the window's own store remembers it, and
+        //MainPage.RestoreWindowLayout applies it once the page loads.
         Windows.UI.ViewManagement.ApplicationView.PreferredLaunchViewSize =
             new Windows.Foundation.Size(LaunchWidth, LaunchHeight);
 

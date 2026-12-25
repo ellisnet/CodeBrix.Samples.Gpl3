@@ -1,15 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <!--
-      The WPF-hosted head must target net10.0-windows (the runtime package flows a
-      Microsoft.WindowsDesktop.App.WPF FrameworkReference). Do NOT set <UseWPF> here -
-      that would make the WPF build targets grab the CodeBrix.Platform XAML
-      Page items. EnableWindowsTargeting lets this head compile inside the cross-platform
-      solution on Linux and macOS build hosts.
-    -->
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
   <!-- Tell MSBuild to treat .xaml files as CodeBrix.Platform XAML pages -->
@@ -26,6 +18,6 @@
 
   <!-- EXACTLY ONE platform head package; all other packages come from Fresco.Brix.Core -->
   <ItemGroup>
-    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Wpf.ApacheLicenseForever" Version="1.0.291.1177" />
+    <PackageReference Include="CodeBrix.Platform.Runtime.Skia.Linux.ApacheLicenseForever" Version="1.0.357.1306" />
   </ItemGroup>
 </Project>

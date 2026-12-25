@@ -5,13 +5,13 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-using CodeBrix.SkiaSvg;
-using CodeBrix.SkiaSvg.TypefaceProviders;
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.Svg;
+using CodeBrix.GraphicsCore.Svg.TypefaceProviders;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Shim = CodeBrix.SkiaSvg.ShimSkiaSharp;
+using Shim = CodeBrix.GraphicsCore.Svg.ShimSkia;
 
 namespace Fresco.Brix.MusicView; //was previously: qpageview/svg.py, over LilyPort's SVG output
 

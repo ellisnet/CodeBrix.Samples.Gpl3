@@ -5,7 +5,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-using SkiaSharp;
+using CodeBrix.GraphicsCore.Skia;
 using System;
 
 namespace Fresco.Brix.MusicView; //was previously: qpageview/export.py ImageExporter

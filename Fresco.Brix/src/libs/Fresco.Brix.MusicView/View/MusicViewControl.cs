@@ -5,14 +5,14 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.Platform.UI.Graphics;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
-using SkiaSharp.Views.Windows;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -120,7 +120,7 @@ public sealed class MusicViewControl : Grid, IOverlayHost
     private const double ScrollBarThickness = 12.0;
     private const int WheelStep = 60;
 
-    private readonly SKXamlCanvas _canvas = new SKXamlCanvas();
+    private readonly PageSurface _canvas;
     private readonly ScrollBar _verticalScrollBar = new ScrollBar { Orientation = Orientation.Vertical };
     private readonly ScrollBar _horizontalScrollBar = new ScrollBar { Orientation = Orientation.Horizontal };
     private readonly Border _cornerSpacer = new Border();
@@ -157,9 +157,9 @@ public sealed class MusicViewControl : Grid, IOverlayHost
         ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+        _canvas = new PageSurface(this);
         _canvas.HorizontalAlignment = HorizontalAlignment.Stretch;
         _canvas.VerticalAlignment = VerticalAlignment.Stretch;
-        _canvas.PaintSurface += OnPaintSurface;
         SetRow(_canvas, 0);
         SetColumn(_canvas, 0);
         Children.Add(_canvas);
@@ -946,18 +946,21 @@ public sealed class MusicViewControl : Grid, IOverlayHost
         CurrentPageChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs e)
+    private void PaintSurface(SKCanvas canvas, Size surface)
     {
-        SKCanvas canvas = e.Surface.Canvas;
-        //The staging buffer persists between frames, so a missing clear shows
-        //the previous frame under this one (board trap 1).
-        canvas.Clear(new SKColor(0x50, 0x50, 0x50));
+        //The canvas is the window's own and arrives holding whatever is behind
+        //the surface, so the background is DRAWN over the surface's own area.
+        //was previously: a Clear of the canvas's private buffer (board trap 1).
+        using (var background = new SKPaint { Color = new SKColor(0x50, 0x50, 0x50) })
+        {
+            canvas.DrawRect(new SKRect(0f, 0f, (float)surface.Width, (float)surface.Height), background);
+        }
 
         if (Layout.Count == 0) { return; }
 
         SKPointI offset = ViewOffset;
         var visible = new SKRect(
-            offset.X, offset.Y, offset.X + e.Info.Width, offset.Y + e.Info.Height);
+            offset.X, offset.Y, offset.X + (float)surface.Width, offset.Y + (float)surface.Height);
         foreach (ScorePage page in Layout.PagesAt(visible).OrderBy(Layout.IndexOf))
         {
             var geometry = new SKRect(page.X, page.Y, page.X + page.Width, page.Y + page.Height);
@@ -1317,6 +1320,18 @@ public sealed class MusicViewControl : Grid, IOverlayHost
         }
 
         e.Handled = true;
+    }
+
+    /// <summary>The drawing surface the pages are painted on.</summary>
+    private sealed class PageSurface : SKCanvasElement
+    {
+        private readonly MusicViewControl _view;
+
+        internal PageSurface(MusicViewControl view) => _view = view;
+
+        /// <inheritdoc/>
+        protected override void RenderOverride(SKCanvas canvas, Size area)
+            => _view.PaintSurface(canvas, area);
     }
 
     /// <summary>What this view remembers about a score between showings.</summary>

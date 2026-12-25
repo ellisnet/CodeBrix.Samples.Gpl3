@@ -5,11 +5,11 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.PdfDocCreate.Html2Pdf;
 using CodeBrix.PdfDocCreate.Html2Pdf.Fonts;
 using CodeBrix.PdfDocuments.Pdf;
 using CodeBrix.PdfDocuments.Pdf.IO;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Globalization;

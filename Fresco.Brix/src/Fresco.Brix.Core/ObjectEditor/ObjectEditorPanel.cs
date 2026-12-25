@@ -164,7 +164,7 @@ public sealed class ObjectEditorPanel : Shell.Panel
 /// //was previously: <c>QDoubleSpinBox</c>. The whole-number
 /// <c>NumberEntry</c> the preferences pages use cannot carry a tenth, and the
 /// platform's own number box is one more control that would have to be proved
-/// on six heads; this is the same drawn shape, with a double behind it.
+/// on every head; this is the same drawn shape, with a double behind it.
 /// </remarks>
 public sealed class DecimalEntry : Grid
 {

@@ -5,12 +5,12 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using Fresco.Brix.MusicView;
 using Fresco.Brix.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using SkiaSharp;
 using System;
 using System.Globalization;
 using System.IO;
@@ -41,15 +41,10 @@ namespace Fresco.Brix.Shell; //was previously: frescobaldi/copy2image.py
 /// <c>gadgets/drag.py</c>).
 /// </para>
 /// <para>
-/// ⚠ AND WHAT &amp;Copy DOES DEPENDS ON THE HEAD, which is a platform limit
-/// rather than a choice here. <c>DataPackage.SetBitmap</c> is the platform's
-/// own API and the Win32 and macOS clipboard extensions serve it (CF_DIB and
-/// the NSPasteboard image respectively); the X11 extension's write path
-/// advertises only text targets, so on X11 and Wayland another application
-/// asking for an image is told there is none. The button is still upstream's
-/// own and still the right one to press — Save As is the way through on those
-/// heads, and the platform gap is on
-/// <c>~/ClaudeHome/FIXLIST_codebrix_packages_2026-09-01.txt</c>.
+/// &amp;Copy hands the picture to <c>DataPackage.SetBitmap</c>, the platform's
+/// own API, and every desktop head puts it on the desktop's clipboard as an
+/// image. The frame-buffer head has no desktop to share one with — Save As is
+/// the way through there.
 /// //was previously: no Copy button at all, while the command that opens this
 /// dialog is called "Copy to &amp;Image..." — so the menu entry promised
 /// something the dialog could not do.

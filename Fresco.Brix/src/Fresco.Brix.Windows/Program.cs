@@ -6,7 +6,6 @@
 // (at your option) any later version.
 
 using CodeBrix.Platform.UI.Hosting;
-using CodeBrix.Platform.UI.Runtime.Skia.Wpf;
 using Fresco.Brix.Services;
 using System;
 
@@ -29,14 +28,8 @@ internal class Program
 
         var host = CodeBrixPlatformHostBuilder.Create()
             .App(() => new App())
-            .UseWindowsWpf()
-            .UseDirectSkiaCanvasMode() //Experimental - should be safe to leave enabled
+            .UseWindows()
             .Build();
-
-        if (host is WpfHost wpfHost)
-        {
-            wpfHost.RenderSurfaceType = RenderSurfaceType.Software;
-        }
 
         host.Run();
     }

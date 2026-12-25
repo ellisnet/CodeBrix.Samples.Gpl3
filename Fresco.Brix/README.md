@@ -21,7 +21,7 @@ translations make it configurable.
 For a CodeBrix.Platform developer it is the reference for hosting a
 long-running engine in process, and for driving the platform's editor,
 settings, PDF, audio and SVG libraries together, at full load, in one program
-that runs unchanged on all six desktop heads.
+that runs unchanged on every head.
 
 ## Credit, and what engraves the score
 
@@ -141,9 +141,9 @@ own, while the application's chrome names the engine that is actually running.
 - How a multi-page preferences dialog and named workspaces persist through that
   one store:
   [Persist preference pages and named sessions through that one store](../BLUEPRINTS.md#persist-preference-pages-and-named-sessions-through-that-one-store).
-- How one shared XAML page runs on six desktop heads whose programs differ by a
+- How one shared XAML page runs on every head when the programs differ by a
   single call:
-  [Run one shared XAML UI on six platform heads from one head program](../BLUEPRINTS.md#run-one-shared-xaml-ui-on-six-platform-heads-from-one-head-program).
+  [Run one shared XAML UI on every platform head from one head program](../BLUEPRINTS.md#run-one-shared-xaml-ui-on-every-platform-head-from-one-head-program).
 - How the application container is built, design mode turned off, and the
   interface font named:
   [Bootstrap an application with SimpleServiceResolver and a default font](../BLUEPRINTS.md#bootstrap-an-application-with-simpleserviceresolver-and-a-default-font).
@@ -159,7 +159,7 @@ own, while the application's chrome names the engine that is actually running.
 - How translations produced elsewhere are shipped, looked up and made to fall
   back to English rather than to something wrong:
   [Ship compiled gettext catalogs and look strings up by upstream msgid](../BLUEPRINTS.md#ship-compiled-gettext-catalogs-and-look-strings-up-by-upstream-msgid).
-- How to keep one package list for six heads instead of six:
+- How to keep one package list for all the heads instead of one each:
   [Put every package in a Core library and one runtime package in each head](../BLUEPRINTS.md#put-every-package-in-a-core-library-and-one-runtime-package-in-each-head).
 - How a library whose project name and namespace differ keeps its XAML types
   where the markup says they are:
@@ -181,22 +181,19 @@ own, while the application's chrome names the engine that is actually running.
 
 There is one solution, `Fresco.Brix/Fresco.Brix.slnx`, and it is the same on
 Linux, macOS and Windows. It contains the shared UI project, the application
-core, all six heads, the libraries under `src/libs` (in a `Libraries` solution
+core, all the heads, the libraries under `src/libs` (in a `Libraries` solution
 folder) and the test projects (in a `Tests` folder).
 
 | Head project | Platform and windowing |
 | --- | --- |
-| `src/Fresco.Brix.LinuxX11` | Linux desktop, X11 |
-| `src/Fresco.Brix.LinuxWayland` | Linux desktop, native Wayland |
+| `src/Fresco.Brix.Linux` | Linux, in an X11 or a Wayland session |
 | `src/Fresco.Brix.LinuxFrameBuffer` | Linux framebuffer, no display server |
 | `src/Fresco.Brix.MacOS` | macOS |
-| `src/Fresco.Brix.Win32Skia` | Windows, native Win32 window |
-| `src/Fresco.Brix.WinWpfSkia` | Windows, Skia hosted in a WPF window |
+| `src/Fresco.Brix.Windows` | Windows |
 
-All six are Skia heads; there are no native (WinUI 3, WPF, .NET MAUI) heads.
-`Fresco.Brix.WinWpfSkia` targets `net10.0-windows` and only builds on Windows,
-though `EnableWindowsTargeting` lets it restore elsewhere; every other project
-targets `net10.0` and builds on any of the three operating systems.
+All of them are Skia heads; there are no native (WinUI 3, WPF, .NET MAUI) heads.
+Every project targets `net10.0` and builds on any of the three operating
+systems.
 
 Application builds use the plain .NET 10 SDK. The application itself needs no
 additional workloads or system libraries and downloads nothing at run time: the
@@ -206,16 +203,16 @@ application, and the user supplies no data to make it start.
 
 ```text
 dotnet build Fresco.Brix.slnx -c Release
-dotnet run --project src/Fresco.Brix.LinuxX11 -c Release
+dotnet run --project src/Fresco.Brix.Linux -c Release
 ```
 
-Substitute `LinuxWayland`, `LinuxFrameBuffer`, `MacOS`, `Win32Skia` or
-`WinWpfSkia` for another head. A head accepts file paths on the command line
-along with `--line`, `--column` and `--encoding`; if a copy is already running,
-those files open as tabs in that window and the second process exits. The first
-engrave after a rebuild is slow while the engine's Scheme boot cache is
-recorded for the new bits, and later starts are fast; the window is fully
-usable while the engine loads, with the loading state shown in the title bar.
+Substitute `LinuxFrameBuffer`, `MacOS` or `Windows` for another head. A head
+accepts file paths on the command line along with `--line`, `--column` and
+`--encoding`; if a copy is already running, those files open as tabs in that
+window and the second process exits. The first engrave after a rebuild is slow
+while the engine's Scheme boot cache is recorded for the new bits, and later
+starts are fast; the window is fully usable while the engine loads, with the
+loading state shown in the title bar.
 
 Command-line document paths are filtered by extension, case-insensitively:
 
@@ -286,23 +283,23 @@ remote conversation, including releasing the socket for the next launch.
 
 `Fresco.Brix/global.json` selects the Microsoft.Testing.Platform runner for the
 whole tree, and every test project is an xUnit v3 self-executing binary
-(`OutputType` is `Exe`, `UseMicrosoftTestingPlatformRunner` is `true`). A plain
-`dotnet test` against such an executable can report that zero tests ran; run
-the built binaries directly, or pass `--project <csproj>` or `--solution`:
+(`OutputType` is `Exe`, `UseMicrosoftTestingPlatformRunner` is `true`). Name what
+to run with `--project <csproj>` or `--solution`, or run the built binaries
+directly:
 
 ```text
 dotnet test --project tests/Fresco.Brix.Core.Tests/Fresco.Brix.Core.Tests.csproj -c Release
 ```
 
-Two of the test projects render, so they add a native Skia package of their own
-(a host-free test process brings its own) and set
-`CodeBrixRuntimeIdentifier=skia` so that the published Platform reference
-assemblies are swapped for the real implementations. `Fresco.Brix.Ly.Tests`
-needs neither, because the library it tests references no CodeBrix package at
-all. Fixtures live in a `fixtures/` folder per project, are copied to the
-output with `PreserveNewest`, and are loaded from `AppContext.BaseDirectory`;
-`src/Fresco.Brix.Core/InternalsVisibleTo.cs` grants the core test project access
-to internals.
+Two of the test projects render, so they add a CodeBrix.GraphicsCore platform
+package, which carries native Skia, of their own (a host-free test process
+brings its own) and set `CodeBrixRuntimeIdentifier=skia` so that the published
+Platform reference assemblies are swapped for the real implementations.
+`Fresco.Brix.Ly.Tests` needs neither, because the library it tests references
+no CodeBrix package at all. Fixtures live in a `fixtures/` folder per project,
+are copied to the output with `PreserveNewest`, and are loaded from
+`AppContext.BaseDirectory`; `src/Fresco.Brix.Core/InternalsVisibleTo.cs` grants
+the core test project access to internals.
 
 ## How the projects and folders are organized
 
@@ -338,14 +335,13 @@ Fresco.Brix/
       assets/                      Manuals, user guide, catalogs, dictionaries, SoundFont, icons, symbols
     libs/Fresco.Brix.Ly/           The python-ly port; references no CodeBrix package at all
     libs/Fresco.Brix.MusicView/    Paged score view, SVG pages, overlays and exporters
-    Fresco.Brix.LinuxX11/          Head: one Program.cs and one runtime package
-    Fresco.Brix.LinuxWayland/      Head
+    Fresco.Brix.Linux/             Head: one Program.cs and one runtime package
     Fresco.Brix.LinuxFrameBuffer/  Head
     Fresco.Brix.MacOS/             Head
-    Fresco.Brix.Win32Skia/         Head
-    Fresco.Brix.WinWpfSkia/        Head (net10.0-windows)
+    Fresco.Brix.Windows/           Head
   tests/
     Fresco.Brix.Core.Tests/        Core tests, plus fixtures/ of recorded upstream answers
+    Fresco.Brix.PlayTests/         PlayTest suites of the real shared UI
     libs/Fresco.Brix.Ly.Tests/     Language-library tests, plus fixtures/ and a vendored schema/
     libs/Fresco.Brix.MusicView.Tests/  View-library tests, plus fixtures/ of real engine SVG output
   tools/                           Programs that ship nothing: asset generators and upstream probes
@@ -356,12 +352,11 @@ Dependencies run one way. Each head file-links the shared `.projitems` (so
 project-references `Fresco.Brix.Core`, and adds exactly one runtime package of
 its own; nothing else lives in a head. Core project-references both libraries
 under `src/libs` and names every other package. `Fresco.Brix.MusicView`
-references the platform, the Skia views, the SVG parser and the PDF writers,
-but never the engine: the engine reaches the view only through the SVG files it
-wrote and through a typeface interface the host fills in. `Fresco.Brix.Ly`
-references nothing at all, which is what lets its tests run host-free. No
-project references outside the `Fresco.Brix` folder. The macOS head's temporary
-NuGet source points to the sibling Platform checkout as described above.
+references the platform, the SVG parser and the PDF writers, but never the
+engine: the engine reaches the view only through the SVG files it wrote and
+through a typeface interface the host fills in. `Fresco.Brix.Ly` references
+nothing at all, which is what lets its tests run host-free. No project
+references outside the `Fresco.Brix` folder.
 
 The programs under `tools/` are deliberately not in the solution and ship
 nothing. Some generate or copy in assets that are then committed, some generate
@@ -373,8 +368,8 @@ the oracles the parity tests assert against.
 
 | Library or add-in | What it does in this application | Where |
 | --- | --- | --- |
-| CodeBrix.Platform | The XAML framework, the six heads' UI, the Simple toolkit (`SimpleServiceResolver`, `SimpleViewModel`), and the toolkit's three-pane control, two of which nested are the window's working area | `src/Fresco.Brix.UI/App.xaml.cs`, `src/Fresco.Brix.Core/ViewModels/MainViewModel.cs`, `src/Fresco.Brix.Core/Helpers/HostHelper.cs`, all of `Shell/` |
-| The CodeBrix.Platform runtime for each head | One runtime package per head project, and nothing else in a head | the csproj in each of `src/Fresco.Brix.LinuxX11`, `LinuxWayland`, `LinuxFrameBuffer`, `MacOS`, `Win32Skia`, `WinWpfSkia` |
+| CodeBrix.Platform | The XAML framework, the heads' UI, the Simple toolkit (`SimpleServiceResolver`, `SimpleViewModel`), and the toolkit's three-pane control, two of which nested are the window's working area | `src/Fresco.Brix.UI/App.xaml.cs`, `src/Fresco.Brix.Core/ViewModels/MainViewModel.cs`, `src/Fresco.Brix.Core/Helpers/HostHelper.cs`, all of `Shell/` |
+| The CodeBrix.Platform runtime for each head | One runtime package per head project, and nothing else in a head | the csproj in each of `src/Fresco.Brix.Linux`, `LinuxFrameBuffer`, `MacOS`, `Windows` |
 | CodeBrix.LilyPort | The engraver, run in process; also the upgrade converter, the MusicXML, ABC and MIDI importers, and the engine's own font assets | `Engrave/LilyPortEngine.cs`, `Engrave/LilyPondJob.cs`, `Engrave/TextJobs.cs`, `Import/ImportJob.cs`, `Shell/ConvertLyDialog.cs`, `MusicView/LilyPortTypefaceResolver.cs`, `MusicView/LilyPortScorePdfFonts.cs`, `DocumentFonts/` |
 | CodeBrix.LilyScheme | The Scheme interpreter the engine runs on, used directly where the engine is loaded | `Engrave/LilyPortEngine.cs` |
 | The CodeBrix.Platform.AdvancedTextEdit add-in | The editing surface: text document, text areas, highlighting, folding, rendering, code completion, editing services | all of `Editor/` and `Completion/`, `Documents/AteLyDocument.cs`, `Documents/EditorDocument.cs`, `Shell/EditorView.cs`, `Shell/LogPanel.cs`, `Shell/OutlinePanel.cs`, `Shell/ShortcutRegistrar.cs`, `Search/SearchBar.cs`, `Snippets/SnippetInserter.cs`, `Tools/` |
@@ -385,8 +380,8 @@ the oracles the parity tests assert against.
 | CodeBrix.PdfRasterizer | Draws the bundled manuals' pages in the Documentation Browser | `Documentation/PdfManual.cs` |
 | CodeBrix.PdfDocuments | Reads PDF outlines, link annotations and page information | `Documentation/ManualOutline.cs`, `Manuscripts/PdfLinks.cs`, `src/libs/Fresco.Brix.MusicView/Export/ScorePdf.cs` |
 | CodeBrix.Imaging | The pixel buffers a rasterized page arrives in | `Documentation/PdfManual.cs` |
-| CodeBrix.SkiaSvg | Parses an engraved SVG page into a retained scene graph whose anchor bounds are the point-and-click geometry; also renders the embedded symbol SVGs the Quick Insert palettes draw with | `src/libs/Fresco.Brix.MusicView/Pages/SvgPage.cs`, `QuickInsert/SymbolIcons.cs` |
-| CodeBrix.Platform.SkiaSharp.Views | The `SKXamlCanvas` the paged view draws on | `src/libs/Fresco.Brix.MusicView/View/MusicViewControl.cs` |
+| CodeBrix.GraphicsCore.Svg | Parses an engraved SVG page into a retained scene graph whose anchor bounds are the point-and-click geometry; also renders the embedded symbol SVGs the Quick Insert palettes draw with | `src/libs/Fresco.Brix.MusicView/Pages/SvgPage.cs`, `QuickInsert/SymbolIcons.cs` |
+| CodeBrix.GraphicsCore | The Skia drawing types: the score pages and their overlays, the editor's highlights, the exported pictures, and the pages of a manual on their way to the screen. It arrives with CodeBrix.Platform, whose `SKCanvasElement` is the surface the paged view draws on | `src/libs/Fresco.Brix.MusicView/`, `Editor/ViewHighlighter.cs`, `Export/ScoreExport.cs`, `Documentation/PdfManual.cs` |
 | CodeBrix.PdfDocCreate and its Html2Pdf add-on | Writes the vector score PDF, with the engine's own faces registered and CFF-subset into the file | `src/libs/Fresco.Brix.MusicView/Export/ScorePdf.cs` |
 | CodeBrix.Platform.Fonts.Roboto | The interface font, and the fallback faces consulted for characters it has no glyph for | `src/Fresco.Brix.UI/App.xaml`, `App.xaml.cs` |
 | CodeBrix.Platform.Fonts.RobotoMono | The editor's monospace font | `src/Fresco.Brix.UI/App.xaml`, `Views/MainPage.xaml.cs` |
@@ -394,12 +389,12 @@ the oracles the parity tests assert against.
 Read the csproj files for what is named where, and for the exact packages. Core
 names the platform, the editor, settings and toolbar add-ins, the audio library,
 the PDF rasterizer, the engraver and the two font packages; the paged-view
-library names the platform, the Skia views, the SVG parser and the PDF writers.
+library names the platform, the SVG parser and the PDF writers.
 The rest arrive with those: the csproj comments record that the PDF rasterizer
 brings the PDF document reader and the imaging library with it, that the
 settings add-in brings a database library that nothing under `src/` opens
 itself, that the toolbar add-in brings the SVG add-in — which is how a button's
-icon is drawn — and the SVG parser and Skia views under it, and that the
+icon is drawn — and the SVG parser under it, and that the
 engraver's facade declares the Scheme interpreter as its one real dependency,
 which is why `Engrave/LilyPortEngine.cs` can use the interpreter as a
 first-class type without the package being named in a csproj.
@@ -409,7 +404,6 @@ first-class type without the package being named in a csproj.
 | Microsoft.Extensions.Hosting | The generic host `SimpleServiceResolver` builds its container from | `src/Fresco.Brix.Core/Helpers/HostHelper.cs` |
 | Microsoft.Extensions.Logging.Console | Console logging in Debug builds only | `src/Fresco.Brix.UI/App.xaml.cs` |
 | xUnit v3, SilverAssertions, the test SDK | The test projects | the csproj files under `tests/` |
-| A native Skia package | Native Skia for the two host-free test processes that render | `tests/Fresco.Brix.Core.Tests`, `tests/libs/Fresco.Brix.MusicView.Tests` |
 
 ## Worth studying in this application
 
@@ -640,14 +634,13 @@ resolved, never reached through the page. See
 and
 [Persist preference pages and named sessions through that one store](../BLUEPRINTS.md#persist-preference-pages-and-named-sessions-through-that-one-store).
 
-### Six heads, one page, one bridge
+### Every head, one page, one bridge
 
 Every head's `Program.cs` is the same file apart from the `Use...()` call that
-names its windowing back end, and the WinWpfSkia head's one extra statement
-setting a software render surface on its host. `src/Fresco.Brix.UI/App.xaml.cs`
-does the rest: it names the interface font by direct `.ttf` path (merging the
-font package's own resource dictionary does not work on the Skia heads, and the
-comment in `App.xaml` says so), builds the container with
+names its windowing back end. `src/Fresco.Brix.UI/App.xaml.cs` does the rest:
+it names the interface font by direct `.ttf` path (merging the font package's
+own resource dictionary does not work on the Skia heads, and the comment in
+`App.xaml` says so), builds the container with
 `SimpleServiceResolver.CreateInstance()`, and calls
 `SimpleViewModel.SetIsDesignMode(false)` so view models do not take their
 design-time path at run time. Logging is configured by a static method on `App`
@@ -670,7 +663,7 @@ method and hands it to every service that raises events from a worker thread;
 those services run the delegate inline when there is none, which is what keeps
 them testable. In the MVVM shape that page work is exactly what belongs there,
 and everything else moves to commands on the view model. See
-[Run one shared XAML UI on six platform heads from one head program](../BLUEPRINTS.md#run-one-shared-xaml-ui-on-six-platform-heads-from-one-head-program),
+[Run one shared XAML UI on every platform head from one head program](../BLUEPRINTS.md#run-one-shared-xaml-ui-on-every-platform-head-from-one-head-program),
 [Bootstrap an application with SimpleServiceResolver and a default font](../BLUEPRINTS.md#bootstrap-an-application-with-simpleserviceresolver-and-a-default-font),
 [Configure logging before the host is built](../BLUEPRINTS.md#configure-logging-before-the-host-is-built),
 [Set a page DataContext in XAML and give the view model a XamlRoot](../BLUEPRINTS.md#set-a-page-datacontext-in-xaml-and-give-the-view-model-a-xamlroot),
@@ -722,7 +715,7 @@ still runs. See
 Every package is named in `src/Fresco.Brix.Core/Fresco.Brix.Core.csproj` or in
 the paged-view library's csproj; a head is a `Page` glob, an import of the
 shared `.projitems`, one project reference and one runtime package, which is
-what keeps six heads from becoming six package lists. Core sets its own
+what keeps the package list from being repeated in every head. Core sets its own
 `RootNamespace` so that the project name and the namespace can differ, and the
 shared project sets a separate one of its own, which is what puts the generated
 XAML types where `x:Class` says they are. `src/libs/Fresco.Brix.Ly` references
@@ -757,11 +750,11 @@ records "not answered" with a reason, because a hang is not an answer and a
 shorter fixture would be a dishonest one. On the plumbing side, give every test
 its own scratch directory so no test can reach the real settings store, set the
 runtime-identifier lever in any test project that calls platform code, and
-remember that a plain `dotnet test` against a Microsoft.Testing.Platform
-executable can report that zero tests ran. The window itself is reached the same
-way: `Shell/ToolbarLayout.cs` and `Shell/ShellLayout.cs` are the two seams that
-make a toolbar's order and the shell's pane arithmetic values a test can
-compare, and where real elements are needed the platform builds them in a
+remember that an option `dotnet test` does not know, MSBuild's `-m` for one,
+reaches the test executable and ends the run with zero tests. The window itself
+is reached the same way: `Shell/ToolbarLayout.cs` and `Shell/ShellLayout.cs` are
+the two seams that make a toolbar's order and the shell's pane arithmetic values
+a test can compare, and where real elements are needed the platform builds them in a
 process with no window, so a bar can be constructed, measured and inspected
 without a head. See
 [Set up test projects on the Microsoft Testing Platform and check a port against recorded answers](../BLUEPRINTS.md#set-up-test-projects-on-the-microsoft-testing-platform-and-check-a-port-against-recorded-answers)

@@ -2001,8 +2001,8 @@ public sealed partial class MainPage : Page, IWindowBridge, IRemoteCommandTarget
         _shell.CaptureLayout().Save(settings);
 
         //AppWindow.Size, not the window's Bounds. Resize and Size are a matched
-        //pair — whatever quantity one sets, the other reports — and on the X11
-        //head that pair is the FRAMED size, the window plus whatever the window
+        //pair — whatever quantity one sets, the other reports — and in an X11
+        //session that pair is the FRAMED size, the window plus whatever the window
         //manager draws around it, while Bounds keeps answering the CLIENT area
         //the page is laid out into. Storing Bounds and restoring through Resize
         //therefore loses the frame on every round trip, and the window shrinks

@@ -65,7 +65,7 @@ public static class DebugInfo
         //because a settings bug can be in either.
         ("CodeBrix.Platform.AppSettings", "CodeBrix.Platform.AppSettings"),
         ("CodeBrix.Sqlite", "CodeBrix.Sqlite"),
-        ("CodeBrix.SkiaSvg", "CodeBrix.SkiaSvg"),
+        ("CodeBrix.GraphicsCore.Svg", "CodeBrix.GraphicsCore.Svg"),
     };
 
     /// <summary>Yields every reported name with its version.</summary>
@@ -316,7 +316,7 @@ public static class DebugInfo
     }
 
     /// <summary>
-    /// Which of the six heads is running, read off the process's own assembly.
+    /// Which of the heads is running, read off the process's own assembly.
     /// </summary>
     /// <returns>The head's name.</returns>
     /// <remarks>//was previously: upstream's "installation kind", which

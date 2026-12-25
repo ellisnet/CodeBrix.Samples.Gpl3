@@ -322,7 +322,7 @@ public abstract class PreferencesPage
 /// </summary>
 /// <remarks>
 /// //was previously: <c>QSpinBox</c>. The platform's own number box is one more
-/// control that would have to be proved on six heads; this is the same shape
+/// control that would have to be proved on every head; this is the same shape
 /// the Score Wizard's settings editor already uses, and it paints everywhere.
 /// </remarks>
 public sealed class NumberEntry : Grid

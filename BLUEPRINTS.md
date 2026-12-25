@@ -23,9 +23,9 @@ rather than failing. Services sit behind interfaces,
 are registered with `SimpleServiceResolver` at startup, and are resolved in the
 view model. Heavy work runs off the UI thread and marshals its results back.
 Every code block names its source on its first line: a `From` block is verbatim
-from the file it names (with `// ...` where something was trimmed), and an
-`Adapted` block was recast into the shape above, with the prose saying what
-moved and why.
+from the file it names (with `// ...` where code was trimmed and `[...]` where a
+comment was, and with most documentation comments left out), and an `Adapted`
+block was recast into the shape above, with the prose saying what moved and why.
 
 Packages are named here by library or add-in ("CodeBrix.Platform", "the
 CodeBrix.Platform.AdvancedTextEdit add-in", "CodeBrix.LilyPort"), never by
@@ -37,7 +37,7 @@ of truth for the exact package and version, and the code blocks below show
 ## Contents
 
 - Application structure and startup
-  - [Run one shared XAML UI on six platform heads from one head program](#run-one-shared-xaml-ui-on-six-platform-heads-from-one-head-program)
+  - [Run one shared XAML UI on every platform head from one head program](#run-one-shared-xaml-ui-on-every-platform-head-from-one-head-program)
   - [Bootstrap an application with SimpleServiceResolver and a default font](#bootstrap-an-application-with-simpleserviceresolver-and-a-default-font)
   - [Configure logging before the host is built](#configure-logging-before-the-host-is-built)
   - [Hand the files of a second launch to the running window and exit](#hand-the-files-of-a-second-launch-to-the-running-window-and-exit)
@@ -95,7 +95,7 @@ of truth for the exact package and version, and the code blocks below show
 
 ## Application structure and startup
 
-### Run one shared XAML UI on six platform heads from one head program
+### Run one shared XAML UI on every platform head from one head program
 
 **When you want this.** You are starting a CodeBrix.Platform application and
 want every head to be a file you write once and never touch again.
@@ -108,7 +108,7 @@ the view model that `MainPage.xaml` instantiates as its `DataContext`.
 **Code.**
 
 ```csharp
-// From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.LinuxX11/Program.cs
+// From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Linux/Program.cs
 internal class Program
 {
     [STAThread]
@@ -126,8 +126,7 @@ internal class Program
 
         var host = CodeBrixPlatformHostBuilder.Create()
             .App(() => new App())
-            .UseLinuxX11()
-            .UseDirectSkiaCanvasMode() //Experimental - should be safe to leave enabled
+            .UseLinux()
             .Build();
 
         host.Run();
@@ -135,23 +134,25 @@ internal class Program
 }
 ```
 
-The other five heads are the same file with `UseLinuxWayland()`,
-`UseLinuxFrameBuffer()`, `UseMacOS()`, `UseWindowsWin32()` or
-`UseWindowsWpf()` in place of `UseLinuxX11()`. The WinWpfSkia head is the only
-one that touches its host object after `Build()`:
+The other heads are the same file with `UseLinuxFrameBuffer()`, `UseMacOS()` or
+`UseWindows()` in place of `UseLinux()`. The Linux head runs in an X11 and in a
+Wayland session alike. The macOS head is the only one that passes its call any
+options: the name the system shows for the application, and the page's menu bar
+moved into the system's:
 
 ```csharp
-// From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.WinWpfSkia/Program.cs
-        if (host is WpfHost wpfHost)
-        {
-            wpfHost.RenderSurfaceType = RenderSurfaceType.Software;
-        }
+// From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.MacOS/Program.cs
+        var host = CodeBrixPlatformHostBuilder.Create()
+            .App(() => new App())
+            .UseMacOS(m => m
+                .UseSystemAppName("Fresco.Brix")
+                .UseSystemMenuBar())
+            .Build();
 ```
 
 **Where to look.**
-`Fresco.Brix/src/Fresco.Brix.LinuxX11/Program.cs`, and the same file in
-`Fresco.Brix.LinuxWayland`, `Fresco.Brix.LinuxFrameBuffer`,
-`Fresco.Brix.MacOS`, `Fresco.Brix.Win32Skia` and `Fresco.Brix.WinWpfSkia`.
+`Fresco.Brix/src/Fresco.Brix.Linux/Program.cs`, and the same file in
+`Fresco.Brix.LinuxFrameBuffer`, `Fresco.Brix.MacOS` and `Fresco.Brix.Windows`.
 
 **Sharp edges.**
 
@@ -201,7 +202,7 @@ public App()
         services.AddSingleton<Engrave.LilyPortEngine>();
     });
     SimpleViewModel.SetIsDesignMode(false);
-
+    // ...
     InitializeComponent();
 }
 ```
@@ -233,6 +234,7 @@ The view model's end of the same contract is the design-mode guard and the
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/ViewModels/MainViewModel.cs
 public class MainViewModel : SimpleViewModel
 {
+    // ...
     /// <summary>Creates the window's state.</summary>
     public MainViewModel()
     {
@@ -424,7 +426,7 @@ RemoteInstance.Setup(viewModel.Settings, this, OnUiThread);
 `Fresco.Brix/src/Fresco.Brix.Core/Services/RemoteInstance.cs`,
 `Fresco.Brix/src/Fresco.Brix.Core/Services/RemoteProtocol.cs`,
 `Fresco.Brix/src/Fresco.Brix.Core/Services/CommandLineArguments.cs`,
-`Fresco.Brix/src/Fresco.Brix.LinuxX11/Program.cs`,
+`Fresco.Brix/src/Fresco.Brix.Linux/Program.cs`,
 `Fresco.Brix/tests/Fresco.Brix.Core.Tests/RemoteInstanceTests.cs`.
 
 **Sharp edges.**
@@ -470,10 +472,14 @@ public static ITranslationCatalog CatalogFor(string language)
     string file = FileFor(language);
     if (file == null) { throw new UnknownLanguageException(language); }
     MoCatalog catalog = new MoCatalog(language, MoFile.FromFile(file));
-    lock (Loaded) { Loaded[language] = catalog; }
+    lock (Loaded)
+    {
+        Loaded[language] = catalog;
+    }
+
     return catalog;
 }
-
+// ...
 public static string FileFor(string language)
 {
     string root = CatalogDirectoryOverride ?? CatalogDirectory;
@@ -489,7 +495,8 @@ public static string FileFor(string language)
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Services/Translations.cs
-public static string Get(string message) => Catalog?.Lookup(null, message) ?? message;
+public static string Get(string message)
+    => Catalog?.Lookup(null, message) ?? message;
 ```
 
 ```csharp
@@ -576,7 +583,7 @@ public string EngineStatusText
         EngineState.Failed => I18n.Get("the LilyPort engine failed to load"),
         _ => string.Empty,
     };
-
+// ...
 /// <summary>Announces that a bound property of the window changed.</summary>
 public void Refresh(string propertyName) => NotifyPropertyChanged(propertyName);
 ```
@@ -650,7 +657,11 @@ property and falls back to running inline:
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Services/RemoteProtocol.cs
 private void Post(Action work)
 {
-    if (_toUiThread == null) { work(); return; }
+    if (_toUiThread == null)
+    {
+        work();
+        return;
+    }
     _toUiThread(work);
 }
 ```
@@ -703,7 +714,7 @@ public Task BeginLoadingAsync() => EnsureLoadTask();
 
 public Task EnsureLoadedAsync(CancellationToken cancellationToken = default)
     => EnsureLoadTask().WaitAsync(cancellationToken);
-
+// ...
 private Task EnsureLoadTask()
 {
     lock (_gate)
@@ -715,6 +726,7 @@ private Task EnsureLoadTask()
 private void Load()
 {
     SetState(EngineState.Loading);
+    // ...
     try
     {
         Interpreter.RunWithLargeStack(() =>
@@ -727,13 +739,15 @@ private void Load()
     }
     catch (Exception error)
     {
+        // ...
         Error = error;
         SetState(EngineState.Failed);
         throw;
     }
 }
-
-private async Task<T> RunOnEngineAsync<T>(Func<T> work, CancellationToken cancellationToken)
+// ...
+private async Task<T> RunOnEngineAsync<T>(
+    Func<T> work, CancellationToken cancellationToken)
 {
     await EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
     await _engineLock.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -743,7 +757,10 @@ private async Task<T> RunOnEngineAsync<T>(Func<T> work, CancellationToken cancel
             () => Interpreter.RunWithLargeStack(work), CancellationToken.None)
             .ConfigureAwait(false);
     }
-    finally { _engineLock.Release(); }
+    finally
+    {
+        _engineLock.Release();
+    }
 }
 ```
 
@@ -918,7 +935,8 @@ public const int DelayMilliseconds = 750;
 // ...
 _timer = new Timer(_ => _toUiThread(Tick), null, Timeout.Infinite, Timeout.Infinite);
 // ...
-public void StartTimer() => _timer.Change(DelayMilliseconds, Timeout.Infinite);
+public void StartTimer()
+    => _timer.Change(DelayMilliseconds, Timeout.Infinite);
 ```
 
 ```csharp
@@ -945,7 +963,9 @@ public void Tick()
     }
 
     AutoCompileState state = AutoCompileState.For(document);
-    if (!state.MayCompile()) { return; }
+    bool mayCompile = state.MayCompile();
+    // ... when it may not, the current document is considered instead
+    if (!mayCompile) { return; }
 
     PreviewJob job = new PreviewJob(_engraver.Engine, document);
     JobAttributes.For(job).Hidden = true;
@@ -1065,8 +1085,10 @@ public interface IWindowBridge
     Func<Task<string>> PickOpenPathAsync { get; set; }
     Func<string, Task<string>> PickSavePathAsync { get; set; }
     Func<string, string, string, Task<string>> PickExportPathAsync { get; set; }
-    Func<IReadOnlyList<string>, bool, Task<IReadOnlyList<string>>> PickImportPathsAsync { get; set; }
-    Func<Import.ImportFormat, Task<Import.ImportSettings>> ConfigureImportAsync { get; set; }
+    Func<IReadOnlyList<string>, bool, Task<IReadOnlyList<string>>> PickImportPathsAsync
+    { get; set; }
+    Func<Import.ImportFormat, Task<Import.ImportSettings>> ConfigureImportAsync
+    { get; set; }
     Func<EditorView> ActiveView { get; set; }
     Action<bool> SetFullScreen { get; set; }
     Action Quit { get; set; }
@@ -1202,6 +1224,7 @@ bind.
         <TextBlock x:Name="StatusLine" Grid.Row="4" Padding="8,4,8,6"
                    Visibility="Collapsed"
                    Text="{d:Binding StatusText}" />
+    <!-- ... -->
 </Page>
 ```
 
@@ -1464,9 +1487,9 @@ viewModel.ActionManager.Add(viewModel.Panels.Actions);
 viewModel.Panels.AddPanel(_musicViewPanel, "viewers");
 viewModel.Panels.AddPanel(_manuscriptPanel, "viewers");
 // ...
-//Upstream's readSettings — the window comes back the size it was, with the
-//tools that were open still open, in their areas, in their tab order, at the
-//divider positions the user left. Done HERE: the panels exist and nothing
+//Upstream's readSettings [...] — the window comes back the size it was, with
+//the tools that were open still open, in their areas, in their tab order, at
+//the divider positions the user left. Done HERE: the panels exist and nothing
 //has been able to move them yet.
 RestoreWindowLayout(viewModel);
 ```
@@ -1515,8 +1538,8 @@ private void SaveWindowLayout()
     if (ViewModel == null || _shell == null) { return; }
 
     //AppWindow.Size, not the window's Bounds. Resize and Size are a matched
-    //pair — whatever quantity one sets, the other reports — and on the X11
-    //head that pair is the FRAMED size, the window plus whatever the window
+    //pair — whatever quantity one sets, the other reports — and in an X11
+    //session that pair is the FRAMED size, the window plus whatever the window
     //manager draws around it, while Bounds keeps answering the CLIENT area
     //the page is laid out into. Storing Bounds and restoring through Resize
     //therefore loses the frame on every round trip, and the window shrinks
@@ -1563,8 +1586,8 @@ own recursive splitter),
   control lives in the stack, the stack's floor has to be the room that control
   actually needs — its own side floor, plus its divider, plus its content's
   floor — or the inner content vanishes at the end of a drag.
-- Save what the window's resize call CONSUMES, not the client bounds. On the
-  LinuxX11 head `AppWindow.Resize` and `AppWindow.Size` are a matched pair in
+- Save what the window's resize call CONSUMES, not the client bounds. In an
+  X11 session `AppWindow.Resize` and `AppWindow.Size` are a matched pair in
   the FRAMED size while `Bounds` answers the client area, so storing `Bounds`
   and restoring through `Resize` loses the frame on every launch and the window
   shrinks a little each time.
@@ -1922,14 +1945,15 @@ commands get first refusal on a keystroke.
 /// ...
 /// An accelerator on the window only fires for a keystroke nothing below it
 /// took first, and the editor takes plenty [...] So every editor also gets a
-/// stacked input handler (Attach) that offers a keystroke to the commands
-/// BEFORE the editor sees it.
+/// stacked input handler (<see cref="Attach"/>) that offers a keystroke to the
+/// commands BEFORE the editor sees it, [...]
+// ...
 public void Attach(TextArea textArea)
 {
     if (textArea == null) { return; }
     textArea.PushStackedInputHandler(new ShortcutInputHandler(this, textArea));
 }
-
+// ...
 public bool Handle(VirtualKey key, VirtualKeyModifiers modifiers)
 {
     //A plain keystroke, or one with only Shift, belongs to the editor: a
@@ -1945,7 +1969,10 @@ public bool Handle(VirtualKey key, VirtualKeyModifiers modifiers)
         if (!action.IsEnabled) { continue; }
         foreach (var shortcut in action.Shortcuts)
         {
-            if (shortcut.Key != key || shortcut.Modifiers != modifiers) { continue; }
+            if (shortcut.Key != key || shortcut.Modifiers != modifiers)
+            {
+                continue;
+            }
             action.Trigger();
             return true;
         }
@@ -1956,12 +1983,13 @@ public bool Handle(VirtualKey key, VirtualKeyModifiers modifiers)
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.UI/Views/MainPage.xaml.cs
+_shortcuts?.Attach(created.View.Editor.TextArea);
+// ... that is done as each editor view is created; the registrar itself is
+// built once, when the page builds the window:
 //The commands' shortcuts belong to the WINDOW, not to the menu items:
 //a flyout item is not in the visual tree until its menu is opened.
 _shortcuts = new ShortcutRegistrar(this);
 _shortcuts.RegisterAll(viewModel.ActionManager);
-// ... and, as each editor view is created:
-    _shortcuts?.Attach(created.View.Editor.TextArea);
 ```
 
 **Where to look.**
@@ -2021,10 +2049,10 @@ again on `Loaded`:
 /// menu does not leave the old entries listening — and hooked again, with
 /// a refresh, when it comes back.
 ///
-/// ⚠ The refresh is the whole point [...] A flyout's items UNLOAD every time
+/// ⚠ The refresh is the whole point, [...] A flyout's items UNLOAD every time
 /// the menu closes, not only when the menu is thrown away: unhooking without
 /// hooking up again froze every entry at whatever state it had the first time
-/// it was shown.
+/// it was shown. [...]
 private static void Follow(AppAction action, MenuFlyoutItemBase item, Action update)
 {
     //Shortcuts are NOT attached here: a flyout's items are not in the
@@ -2182,6 +2210,7 @@ public void UpdateActions()
     EngraveJob job = JobManager.JobFor(Document());
     bool running = job is { IsRunning: true };
     bool visible = running && !JobAttributes.For(job).Hidden;
+    // ...
     Actions.EngraveRunner.IconName = visible ? "lilypond-stop" : "lilypond-run";
     Actions.EngraveRunner.ToolTip = visible
         ? I18n.Get("Abort engraving job")
@@ -2218,8 +2247,9 @@ icons on one and captions on the other),
   instead. There is no "about to show" event either, so refills hang on
   `PointerEntered` and `Loaded`.
 - Mnemonic markers in menu text are stripped at display only, never out of the
-  translation key. The platform raises no access-key event, so the mnemonic
-  itself does nothing.
+  translation key. A marker in a caption opens nothing by itself: what makes Alt
+  plus a letter work is the `AccessKey` property of the menu item, which this
+  application does not set.
 - An async command handler started with a discarded task fails in silence. Await
   it inside a try/catch and route the failure somewhere visible; this
   application routes it to a static failure handler the window points at its
@@ -2282,8 +2312,8 @@ what it drags in with it:
      ...
      icons are drawn: the embedded light/dark icon SVGs below are handed to
      SvgIconSource through cb-res:// URIs. The Svg add-in in turn brings
-     ...
-     Fresco.Brix.MusicView already pins. Apache-2.0 and MIT throughout. -->
+     CodeBrix.GraphicsCore.Svg, which Fresco.Brix.MusicView pins as well.
+     Apache-2.0 throughout. -->
 ```
 
 The class that IS the window's toolbar area derives from the tray, sets the
@@ -2673,7 +2703,8 @@ dialog's size against the actual `XamlRoot` before it is shown.
 /// 1,180 pixels inside a 1,024-pixel window loses its right-hand column,
 /// silently and in every language, because the number is a constant rather
 /// than a measurement.
-public static void Clamp(ContentDialog dialog, double designWidth, double designHeight)
+public static void Clamp(
+    ContentDialog dialog, double designWidth, double designHeight)
 {
     if (dialog?.XamlRoot == null) { return; }
     Size available = dialog.XamlRoot.Size;
@@ -2702,8 +2733,14 @@ public async Task<bool> ShowAsync(XamlRoot xamlRoot)
         IsPrimaryButtonEnabled = IsAcceptEnabled,
         XamlRoot = xamlRoot,
     };
-    try { return await Dialog.ShowAsync() == ContentDialogResult.Primary; }
-    finally { Dialog = null; }
+    try
+    {
+        return await Dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+    finally
+    {
+        Dialog = null;
+    }
 }
 ```
 
@@ -2815,14 +2852,17 @@ public static Color ForegroundFor(ElementTheme theme)
     => theme == ElementTheme.Dark
         ? Color.FromArgb(0xff, 0xe8, 0xe8, 0xe8)
         : Color.FromArgb(0xff, 0x10, 0x10, 0x10);
-
-public static Image Image(ElementTheme theme, string name, int size = ToolbarIconSize)
-    => SymbolIcons.Icon(PrefixFor(SetFor(theme)), name, ForegroundFor(theme), size);
+// ...
+public static Image Image(
+    ElementTheme theme, string name, int size = ToolbarIconSize)
+    => SymbolIcons.Icon(
+        PrefixFor(SetFor(theme)), name, ForegroundFor(theme), size);
 
 public static Action Follow(FrameworkElement element, Action<ElementTheme> changed)
 {
     if (element == null || changed == null) { return () => { }; }
-    void OnThemeChanged(FrameworkElement sender, object args) => changed(sender.ActualTheme);
+    void OnThemeChanged(FrameworkElement sender, object args)
+        => changed(sender.ActualTheme);
     element.ActualThemeChanged += OnThemeChanged;
     return () => element.ActualThemeChanged -= OnThemeChanged;
 }
@@ -2838,7 +2878,9 @@ public static Action Follow(FrameworkElement element, Action<ElementTheme> chang
 /// [...] Board rule 6b is the reason
 /// there is one of these and not two: a second renderer would be a second Skia
 /// call site, and the family is trying to leave Skia, not spread it.
+/// [...]
 /// </remarks>
+// ...
 public static bool Has(string resourcePrefix, string name)
     => name != null && resourcePrefix != null
         && typeof(SymbolIcons).Assembly.GetManifestResourceInfo(
@@ -2904,7 +2946,7 @@ clickable regions in
 content would be far larger than any surface you can allocate.
 
 **The MVVM shape.** A custom control derived from `Grid` holding an
-`SKXamlCanvas` the size of the viewport and its own scroll offset. Overlays
+`SKCanvasElement` the size of the viewport and its own scroll offset. Overlays
 reach the control through a small interface, so their arithmetic can be tested
 without a window; the panel that hosts the control exposes delegates the page
 fills in.
@@ -2920,24 +2962,48 @@ fills in.
 /// translated by it — which is exactly what a QAbstractScrollArea does.
 public sealed class MusicViewControl : Grid, IOverlayHost
 {
-    private readonly SKXamlCanvas _canvas = new SKXamlCanvas();
+    // ...
+    private readonly PageSurface _canvas;
+    // ...
+    /// <summary>The drawing surface the pages are painted on.</summary>
+    private sealed class PageSurface : SKCanvasElement
+    {
+        private readonly MusicViewControl _view;
+
+        internal PageSurface(MusicViewControl view) => _view = view;
+
+        protected override void RenderOverride(SKCanvas canvas, Size area)
+            => _view.PaintSurface(canvas, area);
+    }
+    // ...
+}
 ```
+
+The surface draws nothing of its own: it hands its canvas to the view, which
+paints the background and then each page that shows, moved by the scroll offset.
+The `Translate` is the scroll:
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/libs/Fresco.Brix.MusicView/View/MusicViewControl.cs
-private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs e)
+private void PaintSurface(SKCanvas canvas, Size surface)
 {
-    SKCanvas canvas = e.Surface.Canvas;
-    canvas.Clear(new SKColor(0x50, 0x50, 0x50));   // the staging buffer persists
+    //The canvas is the window's own and arrives holding whatever is behind
+    //the surface, so the background is DRAWN over the surface's own area. [...]
+    using (var background = new SKPaint { Color = new SKColor(0x50, 0x50, 0x50) })
+    {
+        canvas.DrawRect(new SKRect(0f, 0f, (float)surface.Width, (float)surface.Height), background);
+    }
+
     if (Layout.Count == 0) { return; }
 
     SKPointI offset = ViewOffset;
-    var visible = new SKRect(offset.X, offset.Y, offset.X + e.Info.Width, offset.Y + e.Info.Height);
+    var visible = new SKRect(
+        offset.X, offset.Y, offset.X + (float)surface.Width, offset.Y + (float)surface.Height);
     foreach (ScorePage page in Layout.PagesAt(visible).OrderBy(Layout.IndexOf))
     {
         var geometry = new SKRect(page.X, page.Y, page.X + page.Width, page.Y + page.Height);
         SKRect onScreen = geometry;
-        onScreen.Offset(-offset.X, -offset.Y);          // <- the translate that IS the scroll
+        onScreen.Offset(-offset.X, -offset.Y);
         // ...
         canvas.Save();
         canvas.Translate(onScreen.Left, onScreen.Top);
@@ -2945,6 +3011,7 @@ private void OnPaintSurface(object sender, SKPaintSurfaceEventArgs e)
         page.Paint(canvas, new SKRect(0, 0, page.Width, page.Height));
         canvas.Restore();
     }
+    // ...
 }
 ```
 
@@ -2971,8 +3038,11 @@ public interface IOverlayHost
 
 **Sharp edges.**
 
-- Clear the canvas on every frame. The staging buffer persists between frames,
-  so a missing clear shows the previous frame under this one.
+- Draw the background on every frame, over the surface's own area. The canvas an
+  `SKCanvasElement` receives is the window's own: it arrives holding whatever is
+  behind the element, with the origin at the element's corner. Its units are
+  device-independent pixels and the display scale is already applied, so do not
+  multiply by one.
 - A click is only usable once the pointer has been released, and the surface
   marks the press handled, so take the released event with `handledEventsToo`.
 - Modifiers on a pointer event are not reliable on the Skia heads; read the
@@ -3002,7 +3072,8 @@ from.
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/libs/Fresco.Brix.MusicView/Pages/SvgPage.cs
 /// The file is parsed ONCE into a Skia picture, which then redraws at any zoom
-/// in a millisecond or two because it is still vector.
+/// in a millisecond or two because it is still vector [...]
+// ...
 public override void Paint(SKCanvas canvas, SKRect rect)
 {
     EnsureLoaded();
@@ -3016,20 +3087,19 @@ public override void Paint(SKCanvas canvas, SKRect rect)
     canvas.DrawPicture(picture);
     canvas.Restore();
 }
-
+// ...
 protected override LinkList GetLinks()
 {
     EnsureLoaded();
     var links = new List<Link>();
-    if (_svg != null && _svg.TryEnsureRetainedSceneGraph(out SvgSceneDocument scene)
-        && scene?.Root != null)
+    if (_svg != null && _svg.TryEnsureRetainedSceneGraph(out SvgSceneDocument scene) && scene?.Root != null)
     {
         SKRect cull = _svg.Picture?.CullRect ?? SKRect.Empty;
         if (cull.Width > 0 && cull.Height > 0) { CollectAnchors(scene.Root, cull, links); }
     }
     return new LinkList(links);
 }
-
+// ...
 private static void CollectAnchors(SvgSceneNode node, SKRect cull, List<Link> links)
 {
     if (node.Kind == SvgSceneNodeKind.Anchor
@@ -3040,8 +3110,10 @@ private static void CollectAnchors(SvgSceneNode node, SKRect cull, List<Link> li
         if (b.Width > 0 && b.Height > 0)
         {
             links.Add(new Link(
-                (b.Left - cull.Left) / cull.Width, (b.Top - cull.Top) / cull.Height,
-                (b.Right - cull.Left) / cull.Width, (b.Bottom - cull.Top) / cull.Height,
+                (b.Left - cull.Left) / cull.Width,
+                (b.Top - cull.Top) / cull.Height,
+                (b.Right - cull.Left) / cull.Width,
+                (b.Bottom - cull.Top) / cull.Height,
                 anchor.Href));
         }
     }
@@ -3056,8 +3128,7 @@ The typeface seam is a one-member interface the host implements:
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/libs/Fresco.Brix.MusicView/Pages/IScoreTypefaceResolver.cs
 public interface IScoreTypefaceResolver
 {
-    SKTypeface Resolve(string familyName, SKFontStyleWeight weight,
-        SKFontStyleWidth width, SKFontStyleSlant slant);
+    SKTypeface Resolve(string familyName, SKFontStyleWeight weight, SKFontStyleWidth width, SKFontStyleSlant slant);
 }
 ```
 
@@ -3119,8 +3190,7 @@ moving the caret directly.
 /// index of the character within the line, and the fourth is a display column
 /// that counts a tab as several.
 private static readonly Regex Pattern = new Regex(
-    @"^textedit://(.*?):(\d+):(\d+)(?::\d+)$",
-    RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    @"^textedit://(.*?):(\d+):(\d+)(?::\d+)$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
 public static bool TryParse(string url, out TextEditPlace place)
 {
@@ -3129,7 +3199,10 @@ public static bool TryParse(string url, out TextEditPlace place)
     Match match = Pattern.Match(url);
     if (!match.Success) { return false; }
     if (!int.TryParse(match.Groups[2].Value, out int line)
-        || !int.TryParse(match.Groups[3].Value, out int column)) { return false; }
+        || !int.TryParse(match.Groups[3].Value, out int column))
+    {
+        return false;
+    }
     place = new TextEditPlace(Uri.UnescapeDataString(match.Groups[1].Value), line, column);
     return true;
 }
@@ -3137,8 +3210,8 @@ public static bool TryParse(string url, out TextEditPlace place)
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/MusicView/PointAndClick.cs
-public BoundLinks(EditorDocument document,
-    IReadOnlyDictionary<(int Line, int Column), List<object>> links)
+public BoundLinks(
+    EditorDocument document, IReadOnlyDictionary<(int Line, int Column), List<object>> links)
 {
     // ...
     foreach (var entry in links.OrderBy(kv => kv.Key.Line).ThenBy(kv => kv.Key.Column))
@@ -3176,7 +3249,7 @@ _musicViewPanel = new MusicViewPanel(
 `Fresco.Brix/src/Fresco.Brix.Core/MusicView/TextEditLink.cs`,
 `Fresco.Brix/src/Fresco.Brix.Core/MusicView/PointAndClick.cs`,
 `Fresco.Brix/src/Fresco.Brix.Core/MusicView/CursorPositions.cs`,
-`Fresco.Brix/src/Fresco.Brix.Core/Shell/MusicViewPanel.cs`,
+`Fresco.Brix/src/Fresco.Brix.Core/MusicView/MusicViewPanel.cs`,
 `Fresco.Brix/src/Fresco.Brix.UI/Views/MainPage.xaml.cs` (`ShowMusicCursor`).
 
 **Sharp edges.**
@@ -3214,6 +3287,7 @@ public interface IMidiPlayer : IDisposable
     event EventHandler PlaybackEnded;
     MidiPlayerState State { get; }
     bool HasSong { get; }
+    bool HasEvents { get; }
     string FileName { get; }
     MidiSong Song { get; }
     long TotalTime { get; }
@@ -3347,7 +3421,8 @@ public static string TempDir()
         if (_tempRoot == null)
         {
             _tempRoot = Path.Combine(
-                Path.GetTempPath(), AppInfo.Name + "-" + Guid.NewGuid()/* ... */);
+                Path.GetTempPath(),
+                AppInfo.Name + "-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(_tempRoot);
 
             //Upstream registers an atexit hook; the CLR equivalent is the
@@ -3361,7 +3436,8 @@ public static string TempDir()
             };
         }
     }
-    string directory = Path.Combine(_tempRoot, Guid.NewGuid().ToString("N").Substring(0, 12));
+    string directory = Path.Combine(
+        _tempRoot, Guid.NewGuid().ToString("N").Substring(0, 12));
     Directory.CreateDirectory(directory);
     return directory;
 }
@@ -3430,11 +3506,15 @@ private void WriteWithLinks(string message)
     {
         // ...
         string url = match.Groups[1].Value;
+        string path = match.Groups[2].Value;
+        string shown = RawView ? url : LinkLabel(url, path);
+
         int start = _view.Document.TextLength;
         Append(shown, MessageType.StdErr, asLink: true);
         _errors.Add((start, _view.Document.TextLength, url));
         position = match.Index + match.Length;
     }
+    // ...
 }
 ```
 
@@ -3547,9 +3627,9 @@ private async Task<SKImage> RasterizeAsync(string path, int number, int dpi)
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Documentation/ManualOutline.cs
-PdfDocument document = PdfReader.Open(path, PdfDocumentOpenMode.InformationOnly);
+PdfDocument document = PdfReader.Open(path, PdfDocumentOpenMode.Import);
 if (document.PageCount < 1) { return null; }
-
+// ...
 Dictionary<PdfPage, int> numbers = new Dictionary<PdfPage, int>();
 List<PageSize> sizes = new List<PageSize>(document.PageCount);
 for (int i = 0; i < document.PageCount; i++)
@@ -3565,13 +3645,25 @@ Walk(document.Outlines, 0, numbers, entries);
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Manuscripts/PdfLinks.cs
-if (!string.Equals(annotation.Elements.GetName("/Subtype"), "/Link",
-    StringComparison.Ordinal)) { continue; }
-string url = UrlOf(annotation);          // reads /A << /S /URI /URI (...) >>
+if (!string.Equals(
+    annotation.Elements.GetName("/Subtype"), "/Link", StringComparison.Ordinal))
+{
+    continue;
+}
+
+string url = UrlOf(annotation);
+if (string.IsNullOrEmpty(url)) { continue; }
+
 PdfRectangle rect = annotation.Elements.GetRectangle("/Rect");
-var (left, top, right, bottom) = AreaOf((rect.X1, rect.Y1, rect.X2, rect.Y2), box, rotate);
+if (rect == null) { continue; }
+
+var (left, top, right, bottom) = AreaOf(
+    (rect.X1, rect.Y1, rect.X2, rect.Y2), box, rotate);
 links.Add(new Link(left, top, right, bottom, url));
 ```
+
+`UrlOf` reads the annotation's `/A` action and answers only for a `/URI` one,
+the one shape that names a place outside the document.
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Shell/ManuscriptViewerPanel.cs
@@ -3653,7 +3745,7 @@ private static HtmlPdfRenderer Renderer(
 
     //The engine's faces have CFF outlines. Without this they would go into
     //the file whole [...] under a subset-style name; with it only the glyphs
-    //the score uses are kept.
+    //the score uses are kept [...]
     options.CffSubsetMode = PdfCffSubsetMode.Sparse;
     return renderer;
 }
@@ -3682,7 +3774,10 @@ PDF writer can register them:
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/MusicView/LilyPortScorePdfFonts.cs
 public static ScorePdfFonts Get()
 {
-    lock (Gate) { return _fonts ??= new ScorePdfFonts(Extract(DefaultDirectory()), MapFamily); }
+    lock (Gate)
+    {
+        return _fonts ??= new ScorePdfFonts(Extract(DefaultDirectory()), MapFamily);
+    }
 }
 
 public static string MapFamily(string familyName)
@@ -3728,7 +3823,8 @@ private ImportResult Convert()
     {
         case ImportFormat.MusicXml when ImportFormats.IsCompressedMusicXml(_inputPath):
             return MusicXmlImporter.ImportCompressed(
-                File.ReadAllBytes(_inputPath), _options as MusicXmlImportOptions);
+                File.ReadAllBytes(_inputPath),
+                _options as MusicXmlImportOptions);
 
         case ImportFormat.MusicXml:
             return MusicXmlImporter.Import(
@@ -3751,7 +3847,9 @@ public override object ToOptions(string sourceName)
     => new MusicXmlImportOptions
     {
         SourceName = sourceName ?? string.Empty,
-        PitchMode = AbsoluteMode ? MusicXmlPitchMode.Absolute : MusicXmlPitchMode.Relative,
+        PitchMode = AbsoluteMode
+            ? MusicXmlPitchMode.Absolute
+            : MusicXmlPitchMode.Relative,
         NoArticulationDirections = !ImportArticulationDirections,
         NoRestPositions = !ImportRestPositions,
         NoPageLayout = !ImportPageLayout,
@@ -3766,7 +3864,7 @@ public override object ToOptions(string sourceName)
 bool hasDeclared = DocumentConverter.TryReadDeclaredVersion(
     text, out ConversionVersion declared, out bool malformed);
 // ...
-result = DocumentConverter.Convert(text, from, to);   // ConversionResult
+result = DocumentConverter.Convert(text, from, to);
 // ...
 IReadOnlyList<DiffRow> rows = TextDiff.Compare(text, result.Text);
 ```
@@ -3832,9 +3930,10 @@ using CodeBrix.Platform.AppSettings;
 public sealed class SettingsStore : IDisposable
 {
     public const string AppName = "Fresco.Brix";
+    // ...
     private readonly AppSettingsStore _store;
     private readonly bool _ownsStore;
-
+    // ...
     /// <summary>
     /// Opens (creating if needed) the store in the add-in's default per-user
     /// location. Every caller in the running application shares ONE store [...]
@@ -3905,12 +4004,23 @@ public int GetInt(string key, int defaultValue = 0)
         ? value
         : defaultValue;
 }
-
+// ...
 /// <remarks>The add-in answers the type's default rather than throwing when
 /// what is stored is not of the type asked for, so a family key is never
 /// shared with a scalar one.</remarks>
-public T Get<T>(string key) { /* ... */ return _store.Get<T>(key); }
-public void Set<T>(string key, T value) { /* ... */ _store.Set(key, value); }
+public T Get<T>(string key)
+{
+    if (string.IsNullOrEmpty(key)) { return default; }
+
+    return _store.Get<T>(key);
+}
+// ...
+public void Set<T>(string key, T value)
+{
+    if (string.IsNullOrEmpty(key)) { return; }
+
+    _store.Set(key, value);
+}
 
 public void Remove(string key) => SetString(key, null);
 ```
@@ -4080,12 +4190,16 @@ public class AteLyDocument : DocumentBase
         Highlighter = highlighter ?? throw new ArgumentNullException(nameof(highlighter));
     }
 
+    // ...
     public override int Count => TextDocument.LineCount;
+    // ...
     public override string PlainText() => TextDocument.Text;
+    // ...
     public override DocumentBlock GetBlock(int position)
         => position >= 0 && position <= TextDocument.TextLength
             ? Wrap(TextDocument.GetLineByOffset(position))
             : null;
+    // ...
 }
 ```
 
@@ -4160,6 +4274,7 @@ public sealed class LyHighlighter : ILineTracker, IHighlighter
         _weakLineTracker = WeakLineTracker.Register(document, this);
         InvalidateStates();
     }
+    // ...
 }
 ```
 
@@ -4234,7 +4349,11 @@ public IEnumerable<NewFolding> CreateFoldings(TextDocument document)
                 if (document.GetLineByOffset(start).LineNumber
                     < document.GetLineByOffset(end).LineNumber)
                 {
-                    foldings.Add(new NewFolding { StartOffset = start, EndOffset = end });
+                    foldings.Add(new NewFolding
+                    {
+                        StartOffset = start,
+                        EndOffset = end,
+                    });
                 }
             }
         }
@@ -4245,6 +4364,7 @@ public IEnumerable<NewFolding> CreateFoldings(TextDocument document)
 public void UpdateFoldings(FoldingManager manager, TextDocument document)
 {
     if (manager == null || document == null) { return; }
+
     //-1: nothing is known to be broken, so every existing fold may keep
     //its open/closed state.
     manager.UpdateFoldings(CreateFoldings(document), -1);
@@ -4255,14 +4375,13 @@ public void UpdateFoldings(FoldingManager manager, TextDocument document)
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Shell/EditorView.cs
 _foldingManager = FoldingManager.Install(Editor.TextArea);
 // ...
-Editor.Document.TextChanged += (_, _) => RefreshFoldings();
-// ...
 Editor.TextArea.Caret.PositionChanged += (_, _) =>
 {
     UpdateMatchHighlight();
     UpdateCurrentLineHighlight();
     // ...
 };
+Editor.Document.TextChanged += (_, _) => RefreshFoldings();
 ```
 
 **Where to look.**
@@ -4299,7 +4418,8 @@ manager.
 /// This is what makes split views work: two editors showing the same document
 /// share this object, so they share the token cache and every ported ly tool
 /// sees the same document whichever view is focused.
-public sealed class DocumentEditorState : Plugin<EditorDocument, DocumentEditorState>
+public sealed class DocumentEditorState
+    : Plugin<EditorDocument, DocumentEditorState>
 ```
 
 ```csharp
@@ -4313,10 +4433,14 @@ Editor = new AdvancedTextEdit
 };
 // ...
 Editor.TextArea.TextView.LineTransformers.Add(
-    new HighlightingColorizer(state.Highlighter));   // shared tokenization
-Highlighter = new ViewHighlighter(Editor.TextArea.TextView);   // per-view paint
-_foldingManager = FoldingManager.Install(Editor.TextArea);      // per-view folds
+    new HighlightingColorizer(state.Highlighter));
+
+Highlighter = new ViewHighlighter(Editor.TextArea.TextView);
+_foldingManager = FoldingManager.Install(Editor.TextArea);
 ```
+
+The colorizer draws the shared tokenization; the highlighter's paint and the
+folds belong to the one view.
 
 ```csharp
 // From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.UI/Views/MainPage.xaml.cs
@@ -4368,11 +4492,18 @@ public void ShowCompletionPopup(bool forced)
     DocumentLine line = store.GetLineByOffset(caret);
 
     CompletionResult result = _analyzer.Completions(_view.Document, caret);
-    if (!result.HasCompletions) { Close(); return; }
+    if (!result.HasCompletions)
+    {
+        Close();
+        return;
+    }
 
     int start = Math.Clamp(line.Offset + result.Column, line.Offset, caret);
     string prefix = store.GetText(start, caret - start);
-    if (!forced && (!AutoComplete || prefix.Length < AutoCompleteLength)) { return; }
+    if (!forced && (!AutoComplete || prefix.Length < AutoCompleteLength))
+    {
+        return;
+    }
     // ...
     _window = new CompletionWindow(textArea)
     {
@@ -4400,7 +4531,10 @@ if (parser == null || !Tests.TryGetValue(parser.GetType(), out var tests))
 foreach (var test in tests)
 {
     CompletionModel model = test(this);
-    if (model is { Count: > 0 }) { return new CompletionResult(Column, model); }
+    if (model is { Count: > 0 })
+    {
+        return new CompletionResult(Column, model);
+    }
 }
 ```
 
@@ -4453,17 +4587,18 @@ that are deliberately not in the solution and ship nothing.
          works instead of throwing "Ref assembly". -->
     <CodeBrixRuntimeIdentifier>skia</CodeBrixRuntimeIdentifier>
   </PropertyGroup>
-
+  <!-- ... -->
   <!-- Parity fixtures recorded from Frescobaldi's own code -->
   <ItemGroup>
     <None Include="fixtures\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ... -->
     <!-- Skia's native library: the Music View's typeface chain loads real font
          faces, which is Skia work in a host-free process. -->
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="..." />
-    <!-- plus the xUnit, test SDK and assertion packages -->
+    <PackageReference Include="..." Version="..." />
+    <!-- ... the xUnit and assertion packages -->
   </ItemGroup>
 ```
 
@@ -4519,7 +4654,7 @@ public class DocumentVariablesParityTests
 ```
 
 **Where to look.**
-the three csprojs under `Fresco.Brix/tests/`,
+the csprojs under `Fresco.Brix/tests/`,
 `Fresco.Brix/global.json`,
 `Fresco.Brix/src/Fresco.Brix.Core/InternalsVisibleTo.cs`,
 `Fresco.Brix/tests/Fresco.Brix.Core.Tests/SettingsStoreTests.cs` (a fixture
@@ -4530,12 +4665,13 @@ that opens a store in its own scratch directory),
 
 **Sharp edges.**
 
-- A plain `dotnet test` against a Microsoft.Testing.Platform executable can
-  report that zero tests ran. Run the built binary directly, or pass
-  `--project` or `--solution`.
+- An option that `dotnet test` does not know, MSBuild's `-m` for one, is handed to
+  the Microsoft.Testing.Platform executable, which stops at it, so the run reports
+  zero tests. Build first, then test with `--no-build`.
 - Set `CodeBrixRuntimeIdentifier=skia` in any test project that calls platform
   code, or the reference assemblies throw.
-- A test project that renders needs its own native Skia package. The heads get
+- A test project that renders needs its own native Skia package, which is
+  CodeBrix.GraphicsCore's platform package for the machine. The heads get
   theirs from their runtime package; a host-free test process has to bring its
   own.
 - A test project over a library that references no platform package needs
@@ -4740,7 +4876,7 @@ public void restoring_a_pane_returns_the_share_it_was_minimized_at()
     outer.IsLowerPaneMinimized.Should().BeFalse();
     outer.LowerPanePercent.Should().Be(20d);
 }
-
+// ...
 [Fact]
 public void minimizing_the_last_open_pane_is_refused()
 {
@@ -4833,8 +4969,8 @@ the project setup these suites run under is in
 
 ### Put every package in a Core library and one runtime package in each head
 
-**When you want this.** You have more than one head and do not want to keep six
-package lists in step.
+**When you want this.** You have more than one head and do not want to keep a
+package list per head in step.
 
 **The MVVM shape.** Not applicable; this is a build-file rule. Every head is a
 `Page` glob, an `Import` of the shared `.projitems`, one `ProjectReference` to
@@ -4843,7 +4979,7 @@ the Core library, and one `PackageReference`.
 **Code.**
 
 ```xml
-<!-- From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.LinuxX11/Fresco.Brix.LinuxX11.csproj -->
+<!-- From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Linux/Fresco.Brix.Linux.csproj -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -4864,19 +5000,20 @@ the Core library, and one `PackageReference`.
 
   <!-- EXACTLY ONE platform head package; all other packages come from Fresco.Brix.Core -->
   <ItemGroup>
-    <PackageReference Include="..." />
+    <PackageReference Include="..." Version="..." />
   </ItemGroup>
 </Project>
 ```
 
-The Windows-only head is the same file with two extra properties:
+The Windows head is the same file with one extra property:
 
 ```xml
-<!-- From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.WinWpfSkia/Fresco.Brix.WinWpfSkia.csproj -->
+<!-- From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Windows/Fresco.Brix.Windows.csproj -->
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
-    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- ... -->
+    <RootNamespace>Fresco.Brix.WindowsHead</RootNamespace>
   </PropertyGroup>
 ```
 
@@ -4909,7 +5046,7 @@ and the page, and sets its own root namespace:
 ```
 
 **Where to look.**
-all six csprojs under `Fresco.Brix/src/Fresco.Brix.*/`,
+the head csprojs under `Fresco.Brix/src/Fresco.Brix.*/`,
 `Fresco.Brix/src/Fresco.Brix.UI/Fresco.Brix.UI.projitems`,
 `Fresco.Brix/src/Fresco.Brix.Core/Fresco.Brix.Core.csproj` (the one place every
 other package is named).
@@ -4918,8 +5055,10 @@ other package is named).
 
 - The `Page` glob plus the `None Remove` pair is what makes a `.xaml` file
   compile as a platform XAML page; without it the file is treated as content.
-- `EnableWindowsTargeting` is needed so the `net10.0-windows` head restores on a
-  non-Windows machine even though it will not build there.
+- The Windows head names its own `RootNamespace`. Left at the project's name, the
+  code generated for the XAML creates a namespace `Fresco.Brix.Windows`, and
+  `Windows.UI` in the application's own code then means that one. Do not give it
+  the Core project's either, or both projects generate the same class.
 - Dependencies run one way: each head file-links the shared `.projitems`,
   project-references the Core library, and adds exactly one runtime package.
   The Core library carries everything else.
@@ -5001,7 +5140,7 @@ The view library states the same rule about the engine rather than about the UI:
 <!-- From CodeBrix.Samples.Gpl3/Fresco.Brix/src/libs/Fresco.Brix.MusicView/Fresco.Brix.MusicView.csproj -->
     <!-- The view is a CodeBrix.Platform control; it never references LilyPort
          (architecture §5.1) — the engine reaches it only through the SVG files
-         it wrote and the typeface seam the host fills in. -->
+         it wrote and the typeface seam the host fills in. [...] -->
 ```
 
 **Where to look.**
@@ -5014,9 +5153,9 @@ The adapter that puts such a library to work on the live editor document is in
 
 **Sharp edges.**
 
-- The payoff is visible in the test csprojs. The two test projects that touch
-  platform or Skia code need `CodeBrixRuntimeIdentifier=skia` and a native Skia
-  package; the platform-free one needs neither.
+- The payoff is visible in the test csprojs. The host-free test projects that
+  touch platform or Skia code need `CodeBrixRuntimeIdentifier=skia` and a native
+  Skia package; the platform-free one needs neither.
 - Draw the line at the reference, not at the folder. A library that references
   the drawing surface but never the engine keeps that separation testable,
   because the missing reference is a compile error rather than a convention.
@@ -5035,6 +5174,16 @@ groups, each with a comment that says why that choice was made.
 
 ```xml
 <!-- From CodeBrix.Samples.Gpl3/Fresco.Brix/src/Fresco.Brix.Core/Fresco.Brix.Core.csproj -->
+  <!-- The interface translations [...] The RecursiveDir metadata is what keeps
+       the per-language folders: a catalog found at
+       assets\i18n\de\LC_MESSAGES\frescobaldi.mo has to land at the same place
+       beside the program, because that is where Services/LanguageSetup looks
+       for it. -->
+  <ItemGroup>
+    <None Include="assets\i18n\**\*.mo" Link="assets\i18n\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="assets\i18n\README.txt" Link="assets\i18n\README.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- ... -->
   <!-- The hyphenation dictionaries [...] They are third-party data files, each
        with its own license and its own README, aggregated with the application
        rather than built into it: the folder can be emptied and the application
@@ -5042,39 +5191,19 @@ groups, each with a comment that says why that choice was made.
        travel WITH the files and because the search that finds them is a
        directory search either way. -->
   <ItemGroup>
-    <None Include="assets\hyphdicts\*"
-          Link="assets\hyphdicts\%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="assets\hyphdicts\*" Link="assets\hyphdicts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-
-  <!-- The interface translations [...] The RecursiveDir metadata is what keeps
-       the per-language folders: a catalog found at
-       assets\i18n\de\LC_MESSAGES\frescobaldi.mo has to land at the same place
-       beside the program, because that is where Services/LanguageSetup looks
-       for it. -->
-  <ItemGroup>
-    <None Include="assets\i18n\**\*.mo"
-          Link="assets\i18n\%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
-    <None Include="assets\i18n\README.txt"
-          Link="assets\i18n\README.txt"
-          CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
-
+  <!-- ... -->
   <!-- The toolbars' icons [...] EmbeddedResource, exactly as the Quick
-       Insert glyphs are, but read two ways. A toolbar button's icon is drawn
+       Insert glyphs above are, but read two ways. A toolbar button's icon is drawn
        BY THE PLATFORM [...] Everything else that wants one of these files as a
        bitmap still goes through the application's own renderer [...]
        Two prefixes, because the set is chosen at runtime by the platform's
-       theme (Services/IconTheme). -->
+       theme (Services/IconTheme). [...] -->
   <ItemGroup>
-    <EmbeddedResource Include="assets\icons\light\*.svg"
-                      LogicalName="Fresco.Brix.Icons.Light.%(Filename).svg" />
-    <EmbeddedResource Include="assets\icons\dark\*.svg"
-                      LogicalName="Fresco.Brix.Icons.Dark.%(Filename).svg" />
-    <None Include="assets\icons\*.txt"
-          Link="assets\icons\%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="assets\icons\light\*.svg" LogicalName="Fresco.Brix.Icons.Light.%(Filename).svg" />
+    <EmbeddedResource Include="assets\icons\dark\*.svg" LogicalName="Fresco.Brix.Icons.Dark.%(Filename).svg" />
+    <None Include="assets\icons\*.txt" Link="assets\icons\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 ```
 
@@ -5115,7 +5244,7 @@ elsewhere for them:
 - A camera, video playback, or image capture.
 - Printing.
 - Drag and drop between the desktop and the application.
-- A native (WinUI 3, WPF or .NET MAUI) head. All six heads here are Skia heads.
+- A native (WinUI 3, WPF or .NET MAUI) head. All the heads here are Skia heads.
 - A game engine loop.
 - An application-owned database. The only persistent store is the settings
   store the AppSettings add-in owns.

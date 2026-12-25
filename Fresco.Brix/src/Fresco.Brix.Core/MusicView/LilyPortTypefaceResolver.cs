@@ -5,8 +5,8 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.LilyPort.Engine.Fonts;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;

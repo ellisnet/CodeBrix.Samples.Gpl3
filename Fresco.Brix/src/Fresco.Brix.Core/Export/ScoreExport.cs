@@ -5,9 +5,9 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using Fresco.Brix.MusicView;
 using Fresco.Brix.Services;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;

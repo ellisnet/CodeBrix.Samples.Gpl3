@@ -5,11 +5,11 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-using CodeBrix.SkiaSvg;
+using CodeBrix.GraphicsCore.Skia;
+using CodeBrix.GraphicsCore.Svg;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
-using SkiaSharp;
 using System;
 using System.Collections.Concurrent;
 using System.IO;

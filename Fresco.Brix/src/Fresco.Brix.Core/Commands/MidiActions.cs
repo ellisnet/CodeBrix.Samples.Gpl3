@@ -21,12 +21,12 @@ namespace Fresco.Brix.Commands; //was previously: frescobaldi/miditool/__init__.
 /// shortcut. It is left without a default rather than colliding with Play.
 /// </para>
 /// <para>
-/// ⚠ And the transport keys reach no Linux head yet: the X11 and Wayland key
-/// tables both carry <c>MediaPlayPause</c>, <c>MediaStop</c> and
-/// <c>MediaPreviousTrack</c> as commented-out rows with no keysym filled in.
+/// ⚠ And the transport keys reach no head yet: the platform's key map carries
+/// no row for <c>MediaPlayPause</c>, <c>MediaStop</c> or
+/// <c>MediaPreviousTrack</c>.
 /// The shortcuts are declared anyway — they are what the commands SHOULD have,
 /// they show correctly on the shortcut settings page, and they start working
-/// the day the heads map those keysyms. The panel's own buttons are how the
+/// the day the platform maps those keys. The panel's own buttons are how the
 /// transport is driven meanwhile, exactly as in Frescobaldi.
 /// </para>
 /// </remarks>

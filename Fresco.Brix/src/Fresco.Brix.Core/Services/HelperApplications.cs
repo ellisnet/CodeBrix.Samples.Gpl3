@@ -29,7 +29,7 @@ namespace Fresco.Brix.Services; //was previously: frescobaldi/helpers.py
 /// what opens this kind of thing. The one substitution is the last step: Qt's
 /// <c>QDesktopServices.openUrl</c> becomes the platform's
 /// <c>Windows.System.Launcher</c>, whose Skia implementation is a shell-execute
-/// start, so the six heads each get whatever their desktop does with the file.
+/// start, so each head gets whatever its desktop does with the file.
 /// </para>
 /// <para>
 /// ⚠ This is the ONE place in Fresco.Brix that starts another program, and it
@@ -315,7 +315,7 @@ public sealed class HelperApplications
     /// <remarks>
     /// The platform's <c>Launcher</c> is a shell-execute process start on the
     /// Skia heads, so this is <c>xdg-open</c> on Linux, <c>open</c> on macOS
-    /// and <c>ShellExecute</c> on Windows — one call, six heads, whatever each
+    /// and <c>ShellExecute</c> on Windows — one call, every head, whatever each
     /// desktop is configured to do. A head with no desktop behind it (the
     /// frame-buffer one) simply answers false, which is the honest result.
     /// </remarks>

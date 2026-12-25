@@ -5,12 +5,12 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.AdvancedTextEdit.Document;
 using Fresco.Brix.Documents;
 using Fresco.Brix.Editor;
 using Fresco.Brix.MusicView;
 using SilverAssertions;
-using SkiaSharp;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;

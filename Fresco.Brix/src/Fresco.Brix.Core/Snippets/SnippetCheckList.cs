@@ -24,7 +24,7 @@ namespace Fresco.Brix.Snippets;
 /// which every item is checkable and a parent's check state is pushed down to
 /// its children. A <c>TreeView</c> node's content renders as its type name
 /// unless it is given an item template (board trap 40's neighbour), and a
-/// checkbox inside a template is another thing to prove on six heads; this is
+/// checkbox inside a template is another thing to prove on every head; this is
 /// the same two levels drawn as indented check boxes, which paint everywhere.
 /// </remarks>
 public sealed class SnippetCheckGroup

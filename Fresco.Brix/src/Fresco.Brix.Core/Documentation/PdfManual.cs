@@ -5,11 +5,11 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Imaging;
 using CodeBrix.Imaging.PixelFormats;
 using CodeBrix.PdfRasterizer;
 using Fresco.Brix.MusicView;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -29,7 +29,7 @@ namespace Fresco.Brix.Documentation;
 /// Ruling FR8: the manuals are PDFs and there is NO WebView anywhere. They are
 /// shown through <c>CodeBrix.PdfRasterizer</c> in exactly the paged view the
 /// Music View uses, so a reader gets the same zoom, the same fit modes, the
-/// same continuous-scroll and the same paging on all six heads.
+/// same continuous-scroll and the same paging on every head.
 /// </para>
 /// <para>
 /// ⚠ A PAGE OF MUSIC AND A PAGE OF MANUAL ARE NOT THE SAME PROBLEM. An engraved

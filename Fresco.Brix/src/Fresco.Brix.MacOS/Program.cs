@@ -31,7 +31,6 @@ internal class Program
             .UseMacOS(m => m
                 .UseSystemAppName("Fresco.Brix")
                 .UseSystemMenuBar())
-            .UseDirectSkiaCanvasMode() //Experimental - should be safe to leave enabled
             .Build();
 
         host.Run();

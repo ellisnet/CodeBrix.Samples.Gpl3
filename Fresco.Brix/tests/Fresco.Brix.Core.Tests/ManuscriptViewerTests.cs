@@ -576,7 +576,7 @@ public class RasterPageLinkTests
     public void a_raster_page_carries_no_links_until_it_is_given_some()
     {
         //Arrange
-        using SkiaSharp.SKImage picture = Picture();
+        using CodeBrix.GraphicsCore.Skia.SKImage picture = Picture();
         RasterPage page = new RasterPage(new MemoryImageSource(picture));
 
         //Act, Assert
@@ -587,7 +587,7 @@ public class RasterPageLinkTests
     public void a_raster_page_hands_back_the_links_it_was_given()
     {
         //Arrange
-        using SkiaSharp.SKImage picture = Picture();
+        using CodeBrix.GraphicsCore.Skia.SKImage picture = Picture();
         RasterPage page = new RasterPage(new MemoryImageSource(picture));
         Link link = new Link(0.05f, 0.90f, 0.30f, 0.95f, "textedit:///tmp/x.ly:1:0:0");
 
@@ -615,8 +615,8 @@ public class RasterPageLinkTests
         page.Width.Should().BeGreaterThan(0);
 
         //Act — half the page, at twice its natural resolution.
-        using SkiaSharp.SKImage image = page.Image(
-            new SkiaSharp.SKRect(0f, 0f, page.Width / 2f, page.Height / 2f), 144.0, 144.0);
+        using CodeBrix.GraphicsCore.Skia.SKImage image = page.Image(
+            new CodeBrix.GraphicsCore.Skia.SKRect(0f, 0f, page.Width / 2f, page.Height / 2f), 144.0, 144.0);
 
         //Assert
         image.Should().NotBeNull();
@@ -626,11 +626,11 @@ public class RasterPageLinkTests
 
     /// <summary>A small picture to hang a page on.</summary>
     /// <returns>The picture.</returns>
-    private static SkiaSharp.SKImage Picture()
+    private static CodeBrix.GraphicsCore.Skia.SKImage Picture()
     {
-        SkiaSharp.SKImageInfo info = new SkiaSharp.SKImageInfo(20, 40);
-        using SkiaSharp.SKSurface surface = SkiaSharp.SKSurface.Create(info);
-        surface.Canvas.Clear(SkiaSharp.SKColors.White);
+        CodeBrix.GraphicsCore.Skia.SKImageInfo info = new CodeBrix.GraphicsCore.Skia.SKImageInfo(20, 40);
+        using CodeBrix.GraphicsCore.Skia.SKSurface surface = CodeBrix.GraphicsCore.Skia.SKSurface.Create(info);
+        surface.Canvas.Clear(CodeBrix.GraphicsCore.Skia.SKColors.White);
         return surface.Snapshot();
     }
 }

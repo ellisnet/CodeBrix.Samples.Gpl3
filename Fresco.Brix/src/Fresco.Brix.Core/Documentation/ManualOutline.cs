@@ -159,9 +159,9 @@ public static class ManualOutline
 
         try
         {
-            //InformationOnly: nothing here modifies the document, and the
-            //cheaper open is the difference between a quarter of a second and
-            //a full parse of thirty-four megabytes.
+            //Import: nothing here modifies the document, and this is the mode
+            //the library has for reading one. InformationOnly, the cheaper open
+            //by its name, is not implemented there.
             PdfDocument document = PdfReader.Open(path, PdfDocumentOpenMode.Import);
             if (document.PageCount < 1) { return null; }
 

@@ -208,12 +208,10 @@ public static class MenuBuilder
     /// </para>
     /// <para>
     /// ⚠ AND THEREFORE Alt+F DOES NOTHING. Qt turns the marker in "&amp;File"
-    /// into a live menu-bar mnemonic for free; the platform cannot, on any
-    /// Skia head. <c>MenuBarItem</c> was ported WITH its access-key plumbing,
-    /// but the event it hangs on — <c>UIElement.AccessKeyInvoked</c> — is a
-    /// compile-time stub whose accessors discard the handler, nothing anywhere
-    /// raises it, and <c>AccessKeyManager</c> throws or no-ops throughout. So
-    /// the choice was not "strip the marker or keep it": leaving it in would
+    /// into a live menu-bar mnemonic for free; the platform does not read it.
+    /// What makes Alt plus a letter open a menu there is the <c>AccessKey</c>
+    /// property of the <c>MenuBarItem</c>, and this application does not set it.
+    /// The choice was not "strip the marker or keep it": leaving it in would
     /// render a literal "&amp;File", because <c>MenuBarItem.Title</c> does no
     /// marker parsing of its own. Keeping the marker in the msgid is right and
     /// stays — the msgid is the translation key. Three upstream behaviours go
@@ -221,11 +219,8 @@ public static class MenuBuilder
     /// <c>qutil.addAccelerators</c> assigns to recent files, session groups,
     /// generated files and pitch languages, and the per-document accelerator
     /// <c>documentmenu.py</c> keeps for a document's lifetime. All of it is one
-    /// finding, recorded as a v1 divergence: a CodeBrix.Platform follow-up asks
-    /// for <c>AccessKeyInvoked</c> on Skia (or a public
-    /// <c>ShowMenuFlyout</c>), and an app-side substitute — catch Alt+letter on
-    /// the window and open the matching flyout — is a post-v1 candidate on
-    /// board §9.
+    /// finding, recorded as a v1 divergence; setting <c>AccessKey</c> from the
+    /// marker is a post-v1 candidate on board §9.
     /// </para>
     /// </summary>
     /// <param name="text">The label, with markers.</param>

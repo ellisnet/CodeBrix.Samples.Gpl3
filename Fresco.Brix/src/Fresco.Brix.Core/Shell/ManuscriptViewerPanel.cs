@@ -5,6 +5,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.Platform.UI.CommandBar;
 using Fresco.Brix.Commands;
 using Fresco.Brix.Documents;
@@ -15,7 +16,6 @@ using Fresco.Brix.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -48,7 +48,7 @@ namespace Fresco.Brix.Shell; //was previously: frescobaldi/viewers/ (__init__.py
 /// <see cref="Manuscripts.PdfManuscript"/>, drawn in exactly the paged view the
 /// Music View uses — so zoom, the fit modes, continuous scrolling, the
 /// rubber band and the magnifier are the same controls behaving the same way,
-/// on all six heads, and this panel writes none of them.
+/// on every head, and this panel writes none of them.
 /// </para>
 /// <para>
 /// ⚠ NO PRINTING, permanently (ruling FR5.5, and Jeremy again on 2026-09-02

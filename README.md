@@ -11,8 +11,8 @@ the code.
 The house style is the same in every application. One shared view model layer
 and one shared XAML UI drive every head, and each head is a thin project that
 supplies only its platform plumbing: a `Program.cs` and the one runtime package
-for its windowing system. The six CodeBrix.Platform heads are LinuxX11,
-LinuxWayland, LinuxFrameBuffer, MacOS, Win32Skia and WinWpfSkia. Libraries are
+for its windowing system. The CodeBrix.Platform heads are Linux (for X11 and
+Wayland sessions alike), LinuxFrameBuffer, MacOS and Windows. Libraries are
 consumed as packages, never as source references, so each application folder is
 self-contained and nothing a build needs comes from outside it.
 
@@ -35,7 +35,7 @@ at the root collects the how-tos mined from all of the applications.
 
 | Application | What it is | Headline CodeBrix libraries |
 | --- | --- | --- |
-| [Fresco.Brix](Fresco.Brix/README.md) | A desktop music-notation editor and engraving environment: write music in the LilyPond language in a language-aware code editor, engrave it in process with no LilyPond installation, then read, play, annotate and export the score | CodeBrix.LilyPort, CodeBrix.Platform with the AdvancedTextEdit, AppSettings and CommandBar add-ins, CodeBrix.Audio, CodeBrix.SkiaSvg, CodeBrix.PdfRasterizer, CodeBrix.PdfDocCreate and its Html2Pdf add-on |
+| [Fresco.Brix](Fresco.Brix/README.md) | A desktop music-notation editor and engraving environment: write music in the LilyPond language in a language-aware code editor, engrave it in process with no LilyPond installation, then read, play, annotate and export the score | CodeBrix.LilyPort, CodeBrix.Platform with the AdvancedTextEdit, AppSettings and CommandBar add-ins, CodeBrix.Audio, CodeBrix.GraphicsCore.Svg, CodeBrix.PdfRasterizer, CodeBrix.PdfDocCreate and its Html2Pdf add-on |
 
 ## Blueprints
 
@@ -63,22 +63,19 @@ other asset the application needs.
 
 Open the application's solution in its own folder, `Fresco.Brix/Fresco.Brix.slnx`.
 It is the same solution on Linux, macOS and Windows, and it contains the shared
-UI project, the application core, all six heads, the libraries and the test
-projects. The WinWpfSkia head builds only on Windows; every other project
-builds on any of the three operating systems. The programs under `tools/` are
-deliberately outside the solution: they ship nothing, and they are built and run
-on demand.
+UI project, the application core, all the heads, the libraries and the test
+projects. Every project builds on any of the three operating systems. The
+programs under `tools/` are deliberately outside the solution: they ship
+nothing, and they are built and run on demand.
 
-A head accepts file paths on the command line. If the application is already
-running, those files open as tabs in the running window and the second process
-exits.
+A head accepts the paths of source files on the command line. If the
+application is already running, those files open as tabs in the running window
+and the second process exits.
 
 `Fresco.Brix/global.json` selects the Microsoft.Testing.Platform runner for the
 tree, and the test projects are self-executing Microsoft.Testing.Platform
-executables. A plain `dotnet test` against such an executable can report that
-zero tests ran, so run the built test binaries directly or use the form of
-`dotnet test` that works; the [Fresco.Brix README](Fresco.Brix/README.md) gives
-the exact commands.
+executables, which `dotnet test` runs and which also run directly; the
+[Fresco.Brix README](Fresco.Brix/README.md) gives the exact commands.
 
 Anything else an application needs is stated in its own README.
 

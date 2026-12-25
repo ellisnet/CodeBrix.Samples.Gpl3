@@ -5,6 +5,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using Fresco.Brix.Commands;
 using Fresco.Brix.Documents;
 using Fresco.Brix.Editor;
@@ -13,7 +14,6 @@ using Fresco.Brix.Services;
 using Fresco.Brix.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;

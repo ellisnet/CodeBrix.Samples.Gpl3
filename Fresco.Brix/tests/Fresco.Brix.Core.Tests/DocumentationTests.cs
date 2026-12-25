@@ -5,6 +5,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
+using CodeBrix.GraphicsCore.Skia;
 using CodeBrix.PdfDocuments.Pdf;
 using CodeBrix.PdfDocuments.Pdf.IO;
 using CodeBrix.Platform.UI.CommandBar;
@@ -16,7 +17,6 @@ using Fresco.Brix.Shell;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using SilverAssertions;
-using SkiaSharp;
 using System;
 using System.Collections.Generic;
 using System.IO;
